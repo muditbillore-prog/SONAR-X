@@ -61,7 +61,7 @@ recording_info = {}
 for label, filename in AUDIO_FILES.items():
     if not os.path.exists(filename):
         print(f"Missing file: {filename}")
-        print("Keep whale.wav, dolphin.wav and ship.wav in C:\\SONAR-X")
+        print("Keep whale.wav, dolphin.wav and ship.wav in the project root directory (.)")
         raise SystemExit(1)
 
     audio, sample_rate = sf.read(filename)

@@ -55,7 +55,7 @@ def extract_features(audio, sample_rate):
 def load_recording(label, filename):
     if not os.path.exists(filename):
         raise FileNotFoundError(
-            f"Missing {filename}. Keep all WAV files in C:\\SONAR-X"
+            f"Missing {filename}. Keep all WAV files in the project root directory (.)"
         )
 
     audio, sample_rate = sf.read(filename)

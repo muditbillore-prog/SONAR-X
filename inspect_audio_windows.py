@@ -68,7 +68,7 @@ def main():
 
         if not path.exists():
             print(f"Missing file: {filename}")
-            print("Put whale.wav, ship.wav and dolphin.wav in C:\\SONAR-X")
+            print("Put whale.wav, ship.wav and dolphin.wav in the project root directory (.)")
             return
 
         audio, sr = sf.read(path, dtype="float32")

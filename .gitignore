@@ -5,3 +5,7 @@ __pycache__/
 *.joblib
 manifest_train.csv
 app.pybackup.py
+
+# Generated outputs and plots
+*.csv
+*.png
