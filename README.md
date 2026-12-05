@@ -16,3 +16,15 @@ python -m venv .venv
 
 - Window features (RMS energy, standard deviation, mean absolute difference, spectral centroid, peak spectral power) are scored with Isolation Forest for exploratory review.
 - Experimental classification and plotting scripts are separate from the dashboard and not validated for operational or safety-critical use.
+
+## Project Structure & Quick Verification
+
+- `app.py` — Interactive Streamlit dashboard for signal simulation, WAV inspection, and anomaly detection.
+- `smoke_test.py` — End-to-end verification check for core artifacts and model loading.
+- `sonar_classifier.joblib` — Pretrained acoustic vessel classifier.
+
+Run the quick verification check from the project root:
+
+```bash
+python smoke_test.py
+```
