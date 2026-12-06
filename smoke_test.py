@@ -2,6 +2,7 @@ import pathlib
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import IsolationForest
 
 assert pathlib.Path("app.py").exists(), "Missing app.py"
 assert pathlib.Path("sonar_classifier.joblib").exists(), "Missing model"
@@ -12,4 +13,10 @@ features = bundle["features"]
 row = pd.DataFrame([np.linspace(-20.0, 1.0, len(features))], columns=features)
 pred = model.predict(row)[0]
 assert pred in model.classes_, f"Unexpected prediction: {pred}"
-print(f"Smoke test passed: {len(features)} features -> predicted class {pred!r}")
+probs = model.predict_proba(row)[0]
+assert len(probs) == len(model.classes_) and abs(float(probs.sum()) - 1.0) < 1e-6
+iso_cols = ["rms_energy", "std_dev", "mean_abs_diff", "spectral_centroid", "peak_spectral_power"]
+iso_data = pd.DataFrame(np.random.default_rng(42).normal(size=(25, len(iso_cols))), columns=iso_cols)
+iso_labels = IsolationForest(contamination=0.10, random_state=42).fit_predict(iso_data)
+assert set(np.unique(iso_labels)).issubset({-1, 1})
+print(f"Smoke test passed: pred={pred!r}, prob_sum={probs.sum():.4f}, iso_anomalies={(iso_labels == -1).sum()}/{len(iso_labels)}")
