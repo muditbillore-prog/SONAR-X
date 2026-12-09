@@ -14,17 +14,20 @@ python -m venv .venv
 
 ## Notes & Limitations
 
-- Window features (RMS energy, standard deviation, mean absolute difference, spectral centroid, peak spectral power) are scored with Isolation Forest for exploratory review.
+- Five window features (`rms_energy`, `std_dev`, `mean_abs_diff`, `spectral_centroid`, `peak_spectral_power`) are scored with `IsolationForest` (`contamination=0.10`) for exploratory anomaly review.
+- `sonar_classifier.joblib` provides a multi-class vessel classifier (`background`, `cargo`, `tug`) across 11 engineered features.
+- `convert_audio.py` converts audio to mono `PCM_16` WAV via `soundfile` by default, with `librosa` treated as an optional dependency only when decoding `.mp3` inputs.
 - Experimental classification and plotting scripts are separate from the dashboard and not validated for operational or safety-critical use.
 
 ## Project Structure & Quick Verification
 
 - `app.py` — Interactive Streamlit dashboard for signal simulation, WAV inspection, and anomaly detection.
-- `smoke_test.py` — End-to-end verification check for core artifacts and model loading.
-- `sonar_classifier.joblib` — Pretrained acoustic vessel classifier.
+- `convert_audio.py` — Audio-to-WAV converter using `soundfile` and optional `librosa` MP3 support.
+- `smoke_test.py` — End-to-end verification check for `app.py`, `sonar_classifier.joblib` probabilities, and `IsolationForest` sanity.
+- `sonar_classifier.joblib` — Pretrained acoustic vessel classifier bundle (`model` and `features`).
 
 Run the quick verification check from the project root:
 
 ```bash
-python smoke_test.py
+.venv/Scripts/python.exe smoke_test.py
 ```
