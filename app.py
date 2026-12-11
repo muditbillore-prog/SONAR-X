@@ -176,6 +176,10 @@ if mode == "Upload WAV":
         st.error(f"Could not read this WAV file: {exc}")
         st.stop()
 
+    if sample_rate <= 0:
+        st.error("The recording has an invalid sample rate.")
+        st.stop()
+
     if audio.ndim == 2:
         audio = audio.mean(axis=1)
 
