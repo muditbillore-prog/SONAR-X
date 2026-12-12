@@ -7,6 +7,8 @@ OUTPUT_FILE = Path("background.wav")
 
 
 def load_audio_mono(path: Path):
+    if not path.exists():
+        raise FileNotFoundError(f"Audio file not found: {path}")
     if path.suffix.lower() != ".mp3":
         audio, sample_rate = sf.read(path, always_2d=False)
     else:
