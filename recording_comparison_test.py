@@ -55,85 +55,90 @@ def extract_features(audio, sample_rate):
     return pd.DataFrame(rows)
 
 
-all_features = []
-recording_info = {}
+def main():
+    all_features = []
+    recording_info = {}
 
-for label, filename in AUDIO_FILES.items():
-    if not os.path.exists(filename):
-        print(f"Missing file: {filename}")
-        print("Keep whale.wav, dolphin.wav and ship.wav in the project root directory (.)")
-        raise SystemExit(1)
+    for label, filename in AUDIO_FILES.items():
+        if not os.path.exists(filename):
+            print(f"Missing file: {filename}")
+            print("Keep whale.wav, dolphin.wav and ship.wav in the project root directory (.)")
+            raise SystemExit(1)
 
-    audio, sample_rate = sf.read(filename)
+        audio, sample_rate = sf.read(filename)
 
-    if audio.ndim == 2:
-        audio = audio.mean(axis=1)
+        if audio.ndim == 2:
+            audio = audio.mean(axis=1)
 
-    if len(audio) == 0:
-        print(f"Empty audio file: {filename}")
-        raise SystemExit(1)
+        if len(audio) == 0:
+            print(f"Empty audio file: {filename}")
+            raise SystemExit(1)
 
-    features = extract_features(audio, sample_rate)
+        features = extract_features(audio, sample_rate)
 
-    if features.empty:
-        print(f"Recording too short: {filename}")
-        raise SystemExit(1)
+        if features.empty:
+            print(f"Recording too short: {filename}")
+            raise SystemExit(1)
 
-    features["recording"] = label
-    all_features.append(features)
+        features["recording"] = label
+        all_features.append(features)
 
-    recording_info[label] = {
-        "filename": filename,
-        "sample_rate": sample_rate,
-        "duration_sec": len(audio) / sample_rate,
-        "windows": len(features),
-    }
+        recording_info[label] = {
+            "filename": filename,
+            "sample_rate": sample_rate,
+            "duration_sec": len(audio) / sample_rate,
+            "windows": len(features),
+        }
 
-data = pd.concat(all_features, ignore_index=True)
+    data = pd.concat(all_features, ignore_index=True)
 
-feature_columns = [
-    "rms", "std", "mad", "centroid", "peak_power"
-]
+    feature_columns = [
+        "rms", "std", "mad", "centroid", "peak_power"
+    ]
 
-X = data[feature_columns].replace(
-    [np.inf, -np.inf], np.nan
-).fillna(0)
+    X = data[feature_columns].replace(
+        [np.inf, -np.inf], np.nan
+    ).fillna(0)
 
-X_scaled = StandardScaler().fit_transform(X)
+    X_scaled = StandardScaler().fit_transform(X)
 
-model = IsolationForest(
-    n_estimators=150,
-    contamination=CONTAMINATION,
-    random_state=42
-)
+    model = IsolationForest(
+        n_estimators=150,
+        contamination=CONTAMINATION,
+        random_state=42
+    )
 
-data["anomaly"] = model.fit_predict(X_scaled) == -1
+    data["anomaly"] = model.fit_predict(X_scaled) == -1
 
-summary = []
+    summary = []
 
-for label, info in recording_info.items():
-    subset = data[data["recording"] == label]
-    flagged = int(subset["anomaly"].sum())
-    total = len(subset)
+    for label, info in recording_info.items():
+        subset = data[data["recording"] == label]
+        flagged = int(subset["anomaly"].sum())
+        total = len(subset)
 
-    summary.append({
-        "recording": label,
-        "duration_sec": round(info["duration_sec"], 2),
-        "sample_rate": info["sample_rate"],
-        "windows": total,
-        "flagged_windows": flagged,
-        "flagged_percent": round(100 * flagged / total, 2),
-    })
+        summary.append({
+            "recording": label,
+            "duration_sec": round(info["duration_sec"], 2),
+            "sample_rate": info["sample_rate"],
+            "windows": total,
+            "flagged_windows": flagged,
+            "flagged_percent": round(100 * flagged / total, 2),
+        })
 
-results = pd.DataFrame(summary)
-results.to_csv("recording_comparison_results.csv", index=False)
-data.to_csv("recording_comparison_windows.csv", index=False)
+    results = pd.DataFrame(summary)
+    results.to_csv("recording_comparison_results.csv", index=False)
+    data.to_csv("recording_comparison_windows.csv", index=False)
 
-print("\nSONAR-X — Recording Comparison")
-print("=" * 65)
-print(results.to_string(index=False))
-print("\nSaved:")
-print("- recording_comparison_results.csv")
-print("- recording_comparison_windows.csv")
-print("\nImportant: These are exploratory anomaly flags, not verified")
-print("anomalies or proof that a sound belongs to a particular animal.")
+    print("\nSONAR-X — Recording Comparison")
+    print("=" * 65)
+    print(results.to_string(index=False))
+    print("\nSaved:")
+    print("- recording_comparison_results.csv")
+    print("- recording_comparison_windows.csv")
+    print("\nImportant: These are exploratory anomaly flags, not verified")
+    print("anomalies or proof that a sound belongs to a particular animal.")
+
+
+if __name__ == "__main__":
+    main()
