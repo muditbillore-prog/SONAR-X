@@ -31,3 +31,10 @@ Run the quick verification check from the project root:
 ```bash
 .venv/Scripts/python.exe smoke_test.py
 ```
+
+## Demo Runbook & Local Fixtures
+
+- **Local WAV fixtures:** `background.wav`, `dolphin.wav`, `ship.wav`, and `whale.wav` in the repository root for offline inspection and testing.
+- **Audio conversion:** Run `.venv/Scripts/python.exe convert_audio.py <input_audio> <output_wav>` to normalize inputs into mono `PCM_16` WAV files.
+- **Streamlit walkthrough:** Start the dashboard with `.venv/Scripts/python.exe -m streamlit run app.py`, test the synthetic anomaly toggle in **Synthetic Simulation**, and inspect or export window metrics (`sonar_x_analysis.csv`) in **Upload WAV**.
+- **Standalone scripts:** Run `baseline_test.py`, `inspect_audio_windows.py`, or `recording_comparison_test.py` via `.venv/Scripts/python.exe <script>.py` when checking batch or comparative behavior.
