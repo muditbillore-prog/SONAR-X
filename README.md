@@ -38,3 +38,9 @@ Run the quick verification check from the project root:
 - **Audio conversion:** Run `.venv/Scripts/python.exe convert_audio.py <input_audio> <output_wav>` to normalize inputs into mono `PCM_16` WAV files.
 - **Streamlit walkthrough:** Start the dashboard with `.venv/Scripts/python.exe -m streamlit run app.py`, test the synthetic anomaly toggle in **Synthetic Simulation**, and inspect or export window metrics (`sonar_x_analysis.csv`) in **Upload WAV**.
 - **Standalone scripts:** Run `baseline_test.py`, `inspect_audio_windows.py`, or `recording_comparison_test.py` via `.venv/Scripts/python.exe <script>.py` when checking batch or comparative behavior.
+
+## Model & Evaluation Notes
+
+- **Anomaly detection (`IsolationForest`):** Scores windowed signal features (`rms_energy`, `std_dev`, `mean_abs_diff`, `spectral_centroid`, `peak_spectral_power`) with `contamination=0.10` to surface outlier windows during exploratory review.
+- **Vessel classification (`sonar_classifier.joblib`):** Loads the pretrained `model` and `features` bundle (11 engineered features) to output probability distributions across `background`, `cargo`, and `tug`.
+- **Verification & scope:** Checked with `smoke_test.py` and standalone scripts (`baseline_test.py`, `inspect_audio_windows.py`, `recording_comparison_test.py`) on local WAV fixtures; built for research demonstration rather than operational or safety-critical use.
