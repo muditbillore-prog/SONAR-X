@@ -11,3 +11,5 @@ app.pybackup.py
 *.png
 
 models/*.pt
+
+data/
