@@ -1,11 +1,13 @@
-
 from pathlib import Path
+import soundfile as sf
 import torch
 import torchaudio
 
 
-def wav_to_mel_tensor(wav_path: str | Path, sample_rate: int = 16000, n_mels: int = 128) -> torch.Tensor:
-    wav, sr = torchaudio.load(str(wav_path))
+def wav_to_mel_tensor(wav_path, sample_rate: int = 16000, n_mels: int = 128) -> torch.Tensor:
+    audio, sr = sf.read(str(wav_path), dtype="float32", always_2d=True)
+    wav = torch.from_numpy(audio).transpose(0, 1)
+
     if wav.shape[0] > 1:
         wav = wav.mean(dim=0, keepdim=True)
     if sr != sample_rate:
