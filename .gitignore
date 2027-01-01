@@ -9,3 +9,5 @@ app.pybackup.py
 # Generated outputs and plots
 *.csv
 *.png
+
+models/*.pt
